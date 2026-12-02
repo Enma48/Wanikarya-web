@@ -2,7 +2,17 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { User, ShoppingCart, LogIn, LogOut, UserPlus, Store, ShoppingBag } from "lucide-react";
+import {
+  User,
+  ShoppingCart,
+  LogIn,
+  LogOut,
+  UserPlus,
+  Store,
+  ShoppingBag,
+  Menu,
+  X,
+} from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useSession } from "@/components/AuthProvider";
 import { logoutAction } from "@/app/actions/auth";
@@ -23,6 +33,7 @@ export default function Navbar() {
   const { totalItems, setIsCartOpen } = useCart();
   const { session, refreshSession } = useSession();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   async function handleLogout() {
@@ -35,6 +46,7 @@ export default function Navbar() {
 
   useEffect(() => {
     setProfileOpen(false);
+    setMobileOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -56,24 +68,32 @@ export default function Navbar() {
   }
 
   return (
-    <header className="border-b border-cream bg-paper">
-      <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-4 text-sm">
-        <Link href="/" className="mr-2 font-serif text-xl font-semibold text-ink">
-          WaniKarya
+    <header className="sticky top-0 z-40 border-b border-cream bg-paper/95 backdrop-blur-sm">
+      <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 text-sm sm:px-6">
+        <Link href="/" className="mr-2 flex shrink-0 items-center gap-2.5 font-serif text-xl font-semibold text-ink">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/wanikarya-logo.png"
+            alt="Logo WaniKarya"
+            className="h-20 w-auto object-contain"
+          />
+          <span>WaniKarya</span>
         </Link>
-        {links.map((l) => {
-          const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
-          return (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={active ? "font-medium text-terracotta" : "text-ink/80 hover:text-terracotta"}
-            >
-              {l.label}
-            </Link>
-          );
-        })}
-        <div className="ml-auto flex items-center gap-3">
+        <div className="hidden items-center gap-x-5 lg:flex">
+          {links.map((l) => {
+            const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                className={active ? "font-medium text-terracotta" : "text-ink/80 hover:text-terracotta"}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
+        </div>
+        <div className="ml-auto flex items-center gap-2.5 sm:gap-3">
           {/* Tombol Keranjang Belanja */}
           <button
             type="button"
@@ -179,13 +199,62 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="rounded-lg bg-terracotta px-5 py-2 font-medium text-white hover:bg-terracotta-dark"
+              className="rounded-lg bg-terracotta px-4 py-2 text-xs font-medium text-white hover:bg-terracotta-dark sm:px-5 sm:text-sm"
             >
               Login
             </Link>
           )}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            aria-expanded={mobileOpen}
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-cream text-ink transition hover:bg-sand/40 lg:hidden"
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
       </nav>
+
+      {/* Mobile & Tablet Drawer */}
+      {mobileOpen && (
+        <div className="border-t border-cream bg-paper px-4 pb-5 pt-3 shadow-md lg:hidden sm:px-6">
+          <div className="grid gap-1 sm:grid-cols-2">
+            {links.map((l) => {
+              const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={`rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                    active
+                      ? "bg-terracotta/10 text-terracotta"
+                      : "text-ink/80 hover:bg-cream hover:text-terracotta"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
+            <Link
+              href="/kontak"
+              className={`rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+                pathname.startsWith("/kontak")
+                  ? "bg-terracotta/10 text-terracotta"
+                  : "text-ink/80 hover:bg-cream hover:text-terracotta"
+              }`}
+            >
+              Contact Us
+            </Link>
+            <Link
+              href="/daftar-penjual"
+              className="rounded-xl px-3.5 py-2.5 text-sm font-medium text-forest hover:bg-sage/15"
+            >
+              Daftar Penjual (Womanpreneur)
+            </Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

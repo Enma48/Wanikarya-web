@@ -44,9 +44,12 @@ export default function SellerTopBar() {
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-6 py-2.5">
         {/* Logo */}
         <Link href="/usaha/dashboard" className="flex items-center gap-2 shrink-0">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-terracotta">
-            <Store size={16} className="text-white" />
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/wanikarya-logo.png"
+            alt="Logo WaniKarya"
+            className="h-20 w-auto object-contain"
+          />
           <div className="hidden sm:block">
             <p className="text-sm font-bold text-terracotta leading-tight">WaniKarya</p>
             <p className="text-[10px] text-ink/50 leading-tight">DESA GABUGAN</p>

@@ -46,7 +46,15 @@ export default function Footer() {
     <footer className="bg-paper">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <p className="font-serif text-2xl">WaniKarya</p>
+          <div className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/wanikarya-logo.png"
+              alt="Logo WaniKarya"
+              className="h-24 w-auto object-contain"
+            />
+            <p className="font-serif text-2xl">WaniKarya</p>
+          </div>
           <p className="mt-3 max-w-xs text-ink/80">
             Memberdayakan Perempuan Desa Wisata, Menggerakkan Ekonomi Lokal.
           </p>

@@ -155,10 +155,20 @@ export default function HomePage() {
           </ol>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-cream px-6 py-4 text-sm">
             <p className="font-medium">Kontribusi Tujuan Pembangunan Berkelanjutan</p>
-            <p className="flex gap-2">
-              <span className="rounded bg-white px-3 py-1 text-xs">SDG 5: Kesetaraan Gender</span>
-              <span className="rounded bg-white px-3 py-1 text-xs">SDG 8: Ekonomi Inklusif</span>
-            </p>
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/sdgs-5.png"
+                alt="SDG 5: Kesetaraan Gender"
+                className="h-14 w-14 rounded-lg object-cover shadow-xs"
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/sdgs-9.png"
+                alt="SDG 9: Industry, Innovation and Infrastructure"
+                className="h-14 w-14 rounded-lg object-cover shadow-xs"
+              />
+            </div>
           </div>
         </div>
       </section>
