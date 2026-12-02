@@ -307,6 +307,17 @@ export default function DaftarPage() {
           </Link>
         </p>
 
+        {/* Seller registration link */}
+        <p className="mt-2 text-center text-xs text-ink/60">
+          Ingin membuka toko sebagai Womanpreneur?{" "}
+          <Link
+            href="/daftar-penjual"
+            className="font-semibold text-forest hover:underline"
+          >
+            Daftar Khusus Penjual →
+          </Link>
+        </p>
+
         {/* Benefit card */}
         <div className="mt-5 flex items-start gap-3 rounded-2xl bg-cream/65 p-4 ring-1 ring-sand/20">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sage/20 text-forest">
