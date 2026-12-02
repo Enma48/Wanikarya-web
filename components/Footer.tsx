@@ -51,7 +51,7 @@ export default function Footer() {
             <img
               src="/images/wanikarya-logo.png"
               alt="Logo WaniKarya"
-              className="h-20 w-auto object-contain"
+              className="h-24 w-auto object-contain"
             />
             <p className="font-serif text-2xl">WaniKarya</p>
           </div>

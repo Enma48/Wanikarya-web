@@ -48,7 +48,7 @@ export default function SellerTopBar() {
           <img
             src="/images/wanikarya-logo.png"
             alt="Logo WaniKarya"
-            className="h-16 w-auto object-contain"
+            className="h-20 w-auto object-contain"
           />
           <div className="hidden sm:block">
             <p className="text-sm font-bold text-terracotta leading-tight">WaniKarya</p>

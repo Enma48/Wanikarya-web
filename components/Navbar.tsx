@@ -75,7 +75,7 @@ export default function Navbar() {
           <img
             src="/images/wanikarya-logo.png"
             alt="Logo WaniKarya"
-            className="h-16 w-auto object-contain"
+            className="h-20 w-auto object-contain"
           />
           <span>WaniKarya</span>
         </Link>

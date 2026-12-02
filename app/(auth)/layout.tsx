@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <img
             src="/images/wanikarya-logo.png"
             alt="Logo WaniKarya"
-            className="h-24 w-auto object-contain"
+            className="h-28 w-auto object-contain"
           />
           <h1 className="font-serif text-3xl font-bold text-terracotta tracking-tight">
             WaniKarya
