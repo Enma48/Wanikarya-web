@@ -4,8 +4,8 @@ import ImageBox from "./ImageBox";
 import { getVillage, getProductsByStore, getServicesByStore } from "@/lib/queries";
 import type { Womanpreneur } from "@/lib/data";
 
-export default function WomanpreneurCard({ w }: { w: Womanpreneur }) {
-  const village = getVillage(w.villageSlug);
+export default async function WomanpreneurCard({ w }: { w: Womanpreneur }) {
+  const village = await getVillage(w.villageSlug);
   const prods = getProductsByStore(w.slug);
   const svcs = getServicesByStore(w.slug);
   const href = `/her-story/${w.slug}`;
@@ -30,7 +30,7 @@ export default function WomanpreneurCard({ w }: { w: Womanpreneur }) {
 
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs text-ink/65">
-          {w.businessName} • {village.name}
+          {w.businessName} • {village?.name ?? ""}
         </p>
 
         <h3 className="mt-1 font-serif text-xl font-semibold leading-snug">
@@ -64,7 +64,7 @@ export default function WomanpreneurCard({ w }: { w: Womanpreneur }) {
         </div>
 
         <div className="mt-auto flex items-center justify-between border-t border-cream/70 pt-4">
-          <span className="text-xs text-ink/60">{village.location.split(",")[1]?.trim() || "Sleman"}</span>
+          <span className="text-xs text-ink/60">{village?.location.split(",")[1]?.trim() || "Sleman"}</span>
           <Link
             href={href}
             className="inline-flex items-center gap-1.5 rounded-lg bg-terracotta px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-terracotta-dark"

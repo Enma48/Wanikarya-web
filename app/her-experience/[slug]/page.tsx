@@ -38,8 +38,11 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
     notFound();
   }
 
-  const store = getStore(s.storeSlug);
-  const village = getVillage(store.villageSlug);
+  const store = await getStore(s.storeSlug);
+  const village = store ? await getVillage(store.villageSlug) : undefined;
+  if (!store || !village) {
+    notFound();
+  }
   const relatedServices = getServices()
     .filter((other) => other.slug !== s.slug)
     .slice(0, 2);

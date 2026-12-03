@@ -5,9 +5,11 @@ import { rupiah } from "@/lib/format";
 import { finalPrice, getStore, getVillage } from "@/lib/queries";
 import type { Product } from "@/lib/data";
 
-export default function ProductCard({ p, variant = "market" }: { p: Product; variant?: "market" | "compact" }) {
-  const store = getStore(p.storeSlug);
-  const village = getVillage(store.villageSlug);
+export default async function ProductCard({ p, variant = "market" }: { p: Product; variant?: "market" | "compact" }) {
+  const store = await getStore(p.storeSlug);
+  if (!store) return null;
+  const village = await getVillage(store.villageSlug);
+  if (!village) return null;
   const soldOut = p.stock === 0;
   const price = finalPrice(p);
   const href = `/her-market/${p.slug}`;

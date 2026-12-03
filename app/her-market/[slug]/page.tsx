@@ -34,8 +34,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     notFound();
   }
 
-  const store = getStore(p.storeSlug);
-  const village = getVillage(store.villageSlug);
+  const store = await getStore(p.storeSlug);
+  const village = store ? await getVillage(store.villageSlug) : undefined;
+  if (!store || !village) {
+    notFound();
+  }
   const price = finalPrice(p);
   const soldOut = p.stock === 0;
   const sameStoreProducts = products

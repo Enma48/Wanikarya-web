@@ -1,6 +1,6 @@
 // Katalog produk dari Supabase (hanya dipakai di server).
 import { createClient } from "@/lib/supabase/server";
-import { stores, type Product } from "./data";
+import { type Product } from "./data";
 
 export async function getDbProducts(): Promise<Product[]> {
   const supabase = await createClient();
@@ -32,7 +32,5 @@ export async function getDbProducts(): Promise<Product[]> {
       packaging: r.packaging ?? undefined,
       pirt: r.pirt ?? undefined,
       halal: r.halal ?? undefined,
-    }))
-    // Profil toko di tampilan masih data mock, jadi toko yang belum ada di sana dilewati dulu.
-    .filter((p) => stores.some((s) => s.slug === p.storeSlug));
+    }));
 }

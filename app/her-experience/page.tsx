@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Search, MapPin, Clock, CalendarDays, SearchX, ChevronDown, CheckCircle2 } from "lucide-react";
 import ImageBox from "@/components/ImageBox";
-import { serviceCategories, villages } from "@/lib/data";
-import { getServices, getStore, getVillage } from "@/lib/queries";
+import { serviceCategories } from "@/lib/data";
+import { getAllVillages, getServices, getStore, getVillage } from "@/lib/queries";
 import { rupiah } from "@/lib/format";
 
 export const metadata = {
@@ -18,6 +18,7 @@ type SP = { q?: string; kategori?: string; urut?: string; limit?: string };
 
 export default async function HerExperiencePage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
+  const villages = await getAllVillages();
   const all = getServices(sp);
   const limit = Math.max(PAGE_SIZE, Number(sp.limit) || PAGE_SIZE);
   const list = all.slice(0, limit);
@@ -143,61 +144,64 @@ export default async function HerExperiencePage({ searchParams }: { searchParams
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((s) => {
-              const store = getStore(s.storeSlug);
-              const village = getVillage(store.villageSlug);
-              return (
-                <article
-                  key={s.slug}
-                  className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-cream transition-all hover:shadow-md"
-                >
-                  <Link href={`/her-experience/${s.slug}`} className="relative block">
-                    <ImageBox src={s.image} alt={s.name} className="h-56 w-full object-cover" />
-                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-forest backdrop-blur-xs">
-                      {s.category}
-                    </span>
-                    <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-md bg-ink/75 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-xs">
-                      <Clock size={12} /> {s.duration}
-                    </span>
-                  </Link>
-
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="text-xs text-ink/60">{village.name}</p>
-                    <h3 className="mt-1 font-serif text-xl font-bold leading-snug">
-                      <Link href={`/her-experience/${s.slug}`} className="hover:text-terracotta">
-                        {s.name}
-                      </Link>
-                    </h3>
-
-                    {/* Profil Singkat Pemandu */}
-                    <div className="mt-3 flex items-center gap-2 text-xs text-ink/75">
-                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sand/40 font-bold text-terracotta">
-                        {store.name.slice(0, 2).toUpperCase()}
+            {await Promise.all(
+              list.map(async (s) => {
+                const store = await getStore(s.storeSlug);
+                const village = store ? await getVillage(store.villageSlug) : undefined;
+                if (!store || !village) return null;
+                return (
+                  <article
+                    key={s.slug}
+                    className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-cream transition-all hover:shadow-md"
+                  >
+                    <Link href={`/her-experience/${s.slug}`} className="relative block">
+                      <ImageBox src={s.image} alt={s.name} className="h-56 w-full object-cover" />
+                      <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-forest backdrop-blur-xs">
+                        {s.category}
                       </span>
-                      <span>Dipandu {store.name}</span>
-                    </div>
+                      <span className="absolute bottom-3 right-3 flex items-center gap-1 rounded-md bg-ink/75 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-xs">
+                        <Clock size={12} /> {s.duration}
+                      </span>
+                    </Link>
 
-                    <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-ink/70">{s.description}</p>
+                    <div className="flex flex-1 flex-col p-5">
+                      <p className="text-xs text-ink/60">{village.name}</p>
+                      <h3 className="mt-1 font-serif text-xl font-bold leading-snug">
+                        <Link href={`/her-experience/${s.slug}`} className="hover:text-terracotta">
+                          {s.name}
+                        </Link>
+                      </h3>
 
-                    <div className="mt-auto flex items-end justify-between border-t border-cream/70 pt-4">
-                      <div>
-                        <p className="text-xs text-ink/60">Biaya Pengalaman</p>
-                        <p className="font-serif text-lg font-bold text-terracotta">
-                          Mulai {rupiah(s.priceFrom ?? 0)}
-                          <span className="text-xs font-normal text-ink/65">/orang</span>
-                        </p>
+                      {/* Profil Singkat Pemandu */}
+                      <div className="mt-3 flex items-center gap-2 text-xs text-ink/75">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sand/40 font-bold text-terracotta">
+                          {store.name.slice(0, 2).toUpperCase()}
+                        </span>
+                        <span>Dipandu {store.name}</span>
                       </div>
-                      <Link
-                        href={`/her-experience/${s.slug}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
-                      >
-                        Lihat Layanan
-                      </Link>
+
+                      <p className="mt-3 line-clamp-2 text-xs leading-relaxed text-ink/70">{s.description}</p>
+
+                      <div className="mt-auto flex items-end justify-between border-t border-cream/70 pt-4">
+                        <div>
+                          <p className="text-xs text-ink/60">Biaya Pengalaman</p>
+                          <p className="font-serif text-lg font-bold text-terracotta">
+                            Mulai {rupiah(s.priceFrom ?? 0)}
+                            <span className="text-xs font-normal text-ink/65">/orang</span>
+                          </p>
+                        </div>
+                        <Link
+                          href={`/her-experience/${s.slug}`}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-terracotta-dark"
+                        >
+                          Lihat Layanan
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                  </article>
+                );
+              })
+            )}
           </div>
         )}
 

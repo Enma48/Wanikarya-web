@@ -3,12 +3,16 @@ import { Search, BadgeCheck } from "lucide-react";
 import ImageBox from "@/components/ImageBox";
 import ProductCard from "@/components/ProductCard";
 import Spotlight from "@/components/Spotlight";
-import { products, services, villages, womanpreneurs } from "@/lib/data";
-import { getStats } from "@/lib/queries";
+import { products, services } from "@/lib/data";
+import { getAllVillages, getAllWomanpreneurs, getStats } from "@/lib/queries";
 import { rupiah } from "@/lib/format";
 
-export default function HomePage() {
-  const stats = getStats(); // FR-HOME-03: angka dari data aktual
+export default async function HomePage() {
+  const [stats, villages, womanpreneurs] = await Promise.all([
+    getStats(),
+    getAllVillages(),
+    getAllWomanpreneurs(),
+  ]); // FR-HOME-03: angka dari data aktual
   const featured = products.filter((p) => p.featured).slice(0, 4);
   const service = services[0];
   const village = villages[0];
@@ -103,7 +107,7 @@ export default function HomePage() {
           <article className="grid overflow-hidden rounded-2xl bg-white shadow-sm md:grid-cols-[1.1fr_1fr]">
             <ImageBox src={service.image} alt={service.name} className="h-72 w-full md:h-full" />
             <div className="flex flex-col justify-center p-8">
-              <p className="text-xs text-ink/65">{village.name} • Sleman</p>
+              <p className="text-xs text-ink/65">{village?.name ?? ""} • Sleman</p>
               <h3 className="mt-2 font-serif text-2xl font-semibold">{service.name}</h3>
               <p className="mt-3 text-ink/75">{service.description}</p>
               <div className="mt-6 flex items-end justify-between">
@@ -124,9 +128,9 @@ export default function HomePage() {
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-16 md:grid-cols-2">
         <div>
           <p className="text-xs font-medium text-terracotta">Jejaring desa</p>
-          <h2 className="mt-2 font-serif text-3xl font-semibold">{village.name}, Sleman, D.I. Yogyakarta</h2>
-          <p className="mt-4 text-ink/75">{village.description}</p>
-          <Link href={`/her-village/${village.slug}`} className="mt-6 inline-block rounded-lg bg-cream px-5 py-2.5 text-sm font-medium hover:bg-sand/40">
+          <h2 className="mt-2 font-serif text-3xl font-semibold">{village?.name ?? ""}, Sleman, D.I. Yogyakarta</h2>
+          <p className="mt-4 text-ink/75">{village?.description ?? ""}</p>
+          <Link href={`/her-village/${village?.slug ?? "gabugan"}`} className="mt-6 inline-block rounded-lg bg-cream px-5 py-2.5 text-sm font-medium hover:bg-sand/40">
             Jelajahi Desa
           </Link>
         </div>
