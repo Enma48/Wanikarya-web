@@ -1,7 +1,7 @@
 // Katalog desa dan toko dari Supabase (hanya dipakai di server).
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { Village, Womanpreneur } from "./data";
+import type { Product, Village, Womanpreneur } from "./data";
 
 export const fetchVillages = cache(async (): Promise<Village[]> => {
   const supabase = await createClient();
@@ -55,6 +55,41 @@ export const fetchStores = cache(async (): Promise<Womanpreneur[]> => {
       photo: r.photo_url ?? "",
       since: r.since_year ?? 0,
       verified: r.verified,
+    };
+  });
+});
+
+export const fetchProducts = cache(async (): Promise<Product[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select("*, stores!inner(slug)")
+    .eq("is_active", true)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(`Gagal memuat produk: ${error.message}`);
+
+  return (data ?? []).map((r): Product => {
+    const s = Array.isArray(r.stores) ? r.stores[0] : r.stores;
+    return {
+      slug: r.slug,
+      name: r.name,
+      description: r.description,
+      price: r.price,
+      promoPercent: r.promo_percent ?? undefined,
+      stock: r.stock,
+      categorySlug: r.category_slug,
+      storeSlug: s?.slug ?? "",
+      image: r.image_url,
+      label: r.label ?? "",
+      highlights: [r.highlights?.[0] ?? "", r.highlights?.[1] ?? ""],
+      featured: r.is_featured,
+      createdAt: r.created_at,
+      weight: r.weight ?? undefined,
+      packaging: r.packaging ?? undefined,
+      pirt: r.pirt ?? undefined,
+      halal: r.halal ?? undefined,
     };
   });
 });

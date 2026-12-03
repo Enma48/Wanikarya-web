@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { services as allServices, products as allProducts } from "@/lib/data";
+import { useEffect, useState } from "react";
+import { services as allServices } from "@/lib/data";
+import { getMyProductsAction, type SellerProduct } from "@/app/actions/products";
 import { useSession } from "@/components/AuthProvider";
 import { rupiah } from "@/lib/format";
 import ImageBox from "@/components/ImageBox";
@@ -64,7 +65,21 @@ const mockPromos: Promo[] = [
 export default function JasaPromoPage() {
   const { session } = useSession();
   const myServices = allServices.filter((s) => s.storeSlug === session?.storeSlug);
-  const myProducts = allProducts.filter((p) => p.storeSlug === session?.storeSlug);
+  const [myProducts, setMyProducts] = useState<SellerProduct[] | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getMyProductsAction().then((res) => {
+      if (cancelled) return;
+      if (res.ok && res.data) {
+        setMyProducts(res.data);
+      } else {
+        setFetchError(res.error ?? "Gagal memuat produk.");
+      }
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   const [tab, setTab] = useState<Tab>("jasa");
   const [promos, setPromos] = useState<Promo[]>(mockPromos);
@@ -79,7 +94,7 @@ export default function JasaPromoPage() {
     endDate: "",
   });
 
-  const selectedProduct = myProducts.find((p) => p.slug === promoForm.productSlug);
+  const selectedProduct = (myProducts ?? []).find((p) => p.slug === promoForm.productSlug);
   const finalPrice =
     selectedProduct
       ? promoForm.discountType === "persen"
@@ -91,6 +106,11 @@ export default function JasaPromoPage() {
 
   return (
     <div className="space-y-6">
+      {fetchError && (
+        <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
+          ⚠ {fetchError}
+        </div>
+      )}
       {/* Header */}
       <div>
         <div className="flex items-center gap-2 text-xs text-ink/60 mb-2">
@@ -464,7 +484,7 @@ export default function JasaPromoPage() {
                   className="mt-1 w-full rounded-xl bg-cream/50 px-4 py-2.5 text-sm outline-none ring-1 ring-cream focus:ring-terracotta"
                 >
                   <option value="">— Pilih Produk —</option>
-                  {myProducts.map((p) => (
+                  {(myProducts ?? []).map((p) => (
                     <option key={p.slug} value={p.slug}>
                       {p.name} (Harga Asal: Rp {p.price.toLocaleString("id-ID")})
                     </option>

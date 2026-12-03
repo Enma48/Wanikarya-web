@@ -12,12 +12,12 @@ import ImageBox from "@/components/ImageBox";
 import ProductCard from "@/components/ProductCard";
 import ProductPurchaseSection from "@/components/ProductPurchaseSection";
 import { getStore, getVillage, finalPrice } from "@/lib/queries";
-import { getDbProducts } from "@/lib/products-db";
+import { fetchProducts } from "@/lib/catalog-db";
 import { rupiah } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = (await getDbProducts()).find((x) => x.slug === slug);
+  const p = (await fetchProducts()).find((x) => x.slug === slug);
   if (!p) return { title: "Produk Tidak Ditemukan | WaniKarya" };
   return {
     title: `${p.name} | HerMarket – WaniKarya`,
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const products = await getDbProducts();
+  const products = await fetchProducts();
   const p = products.find((x) => x.slug === slug);
 
   if (!p) {

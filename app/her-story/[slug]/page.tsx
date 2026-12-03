@@ -51,11 +51,11 @@ export default async function HerStoryDetailPage({
     notFound();
   }
 
-  const [village, allWomanpreneurs] = await Promise.all([
+  const [village, allWomanpreneurs, prods] = await Promise.all([
     getVillage(w.villageSlug),
     getAllWomanpreneurs(),
+    getProductsByStore(w.slug),
   ]);
-  const prods = getProductsByStore(w.slug);
   const svcs = getServicesByStore(w.slug);
   const others = allWomanpreneurs
     .filter((other) => other.slug !== w.slug)

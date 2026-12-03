@@ -5,8 +5,10 @@ import { getVillage, getProductsByStore, getServicesByStore } from "@/lib/querie
 import type { Womanpreneur } from "@/lib/data";
 
 export default async function WomanpreneurCard({ w }: { w: Womanpreneur }) {
-  const village = await getVillage(w.villageSlug);
-  const prods = getProductsByStore(w.slug);
+  const [village, prods] = await Promise.all([
+    getVillage(w.villageSlug),
+    getProductsByStore(w.slug),
+  ]);
   const svcs = getServicesByStore(w.slug);
   const href = `/her-story/${w.slug}`;
 

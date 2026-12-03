@@ -3,15 +3,16 @@ import { Search, BadgeCheck } from "lucide-react";
 import ImageBox from "@/components/ImageBox";
 import ProductCard from "@/components/ProductCard";
 import Spotlight from "@/components/Spotlight";
-import { products, services } from "@/lib/data";
-import { getAllVillages, getAllWomanpreneurs, getStats } from "@/lib/queries";
+import { services } from "@/lib/data";
+import { getAllProducts, getAllVillages, getAllWomanpreneurs, getStats } from "@/lib/queries";
 import { rupiah } from "@/lib/format";
 
 export default async function HomePage() {
-  const [stats, villages, womanpreneurs] = await Promise.all([
+  const [stats, villages, womanpreneurs, products] = await Promise.all([
     getStats(),
     getAllVillages(),
     getAllWomanpreneurs(),
+    getAllProducts(),
   ]); // FR-HOME-03: angka dari data aktual
   const featured = products.filter((p) => p.featured).slice(0, 4);
   const service = services[0];
