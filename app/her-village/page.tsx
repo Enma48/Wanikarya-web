@@ -14,8 +14,7 @@ import {
 } from "lucide-react";
 import ImageBox from "@/components/ImageBox";
 import ProductCard from "@/components/ProductCard";
-import { services } from "@/lib/data";
-import { getAllProducts, getAllVillages, getAllWomanpreneurs } from "@/lib/queries";
+import { getAllProducts, getAllServices, getAllVillages, getAllWomanpreneurs } from "@/lib/queries";
 import { rupiah } from "@/lib/format";
 
 export const metadata = {
@@ -25,10 +24,11 @@ export const metadata = {
 };
 
 export default async function HerVillagePage() {
-  const [villages, womanpreneurs, products] = await Promise.all([
+  const [villages, womanpreneurs, products, services] = await Promise.all([
     getAllVillages(),
     getAllWomanpreneurs(),
     getAllProducts(),
+    getAllServices(),
   ]);
   const v = villages[0]; // Desa Wisata Gabugan
   if (!v) {

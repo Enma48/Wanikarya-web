@@ -13,12 +13,12 @@ import {
   MessageCircle,
 } from "lucide-react";
 import ImageBox from "@/components/ImageBox";
-import { getService, getAllServices, getStore, getVillage, getServices } from "@/lib/queries";
+import { getService, getStore, getVillage, getServices } from "@/lib/queries";
 import { rupiah } from "@/lib/format";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const s = getService(slug);
+  const s = await getService(slug);
   if (!s) return { title: "Pengalaman Tidak Ditemukan | WaniKarya" };
   return {
     title: `${s.name} | HerExperience – WaniKarya`,
@@ -26,24 +26,20 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export function generateStaticParams() {
-  return getAllServices().map((s) => ({ slug: s.slug }));
-}
-
 export default async function ServiceDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const s = getService(slug);
+  const s = await getService(slug);
 
   if (!s) {
     notFound();
   }
 
-  const store = await getStore(s.storeSlug);
+  const [store, allServices] = await Promise.all([getStore(s.storeSlug), getServices()]);
   const village = store ? await getVillage(store.villageSlug) : undefined;
   if (!store || !village) {
     notFound();
   }
-  const relatedServices = getServices()
+  const relatedServices = allServices
     .filter((other) => other.slug !== s.slug)
     .slice(0, 2);
 

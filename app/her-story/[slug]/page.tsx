@@ -51,12 +51,12 @@ export default async function HerStoryDetailPage({
     notFound();
   }
 
-  const [village, allWomanpreneurs, prods] = await Promise.all([
+  const [village, allWomanpreneurs, prods, svcs] = await Promise.all([
     getVillage(w.villageSlug),
     getAllWomanpreneurs(),
     getProductsByStore(w.slug),
+    getServicesByStore(w.slug),
   ]);
-  const svcs = getServicesByStore(w.slug);
   const others = allWomanpreneurs
     .filter((other) => other.slug !== w.slug)
     .slice(0, 3);
@@ -134,12 +134,17 @@ export default async function HerStoryDetailPage({
               >
                 <MessageCircle size={16} /> Hubungi Pemilik Usaha
               </a>
-              {prods.length > 0 && (
+              {(prods.length > 0 || svcs.length > 0) && (
                 <a
                   href="#katalog"
                   className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink/80 ring-1 ring-cream hover:bg-cream"
                 >
-                  <ShoppingBag size={15} /> Lihat {prods.length} Produk
+                  <ShoppingBag size={15} />{" "}
+                  {prods.length > 0 && svcs.length > 0
+                    ? `Lihat ${prods.length} Produk & ${svcs.length} Jasa`
+                    : prods.length > 0
+                      ? `Lihat ${prods.length} Produk`
+                      : `Lihat ${svcs.length} Jasa Wisata`}
                 </a>
               )}
             </div>

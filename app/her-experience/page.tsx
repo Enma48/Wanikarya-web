@@ -18,8 +18,7 @@ type SP = { q?: string; kategori?: string; urut?: string; limit?: string };
 
 export default async function HerExperiencePage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const villages = await getAllVillages();
-  const all = getServices(sp);
+  const [villages, all] = await Promise.all([getAllVillages(), getServices(sp)]);
   const limit = Math.max(PAGE_SIZE, Number(sp.limit) || PAGE_SIZE);
   const list = all.slice(0, limit);
 

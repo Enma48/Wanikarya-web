@@ -1,7 +1,7 @@
-// Semua pengambilan data lewat file ini. Desa, toko, dan produk dari Supabase; jasa masih mock.
-import { services, categories } from "./data";
-import type { Product, Womanpreneur, Village } from "./data";
-import { fetchVillages, fetchStores, fetchProducts } from "./catalog-db";
+// Semua pengambilan data lewat file ini (desa, toko, produk, dan jasa dari Supabase).
+import { categories } from "./data";
+import type { Product, Service, Womanpreneur, Village } from "./data";
+import { fetchVillages, fetchStores, fetchProducts, fetchServices } from "./catalog-db";
 import { finalPrice } from "./format";
 
 export { finalPrice } from "./format";
@@ -15,16 +15,17 @@ export const getVillage = async (slug: string): Promise<Village | undefined> =>
 export const getAllVillages = async (): Promise<Village[]> => fetchVillages();
 
 export async function getStats() {
-  const [villages, stores, dbProducts] = await Promise.all([
+  const [villages, stores, dbProducts, dbServices] = await Promise.all([
     fetchVillages(),
     fetchStores(),
     fetchProducts(),
+    fetchServices(),
   ]);
   return {
     villages: villages.length,
     womanpreneurs: stores.filter((w) => w.verified).length,
     products: dbProducts.length,
-    services: services.length, // TODO 7c: hitung services dari DB
+    services: dbServices.length,
   };
 }
 
@@ -62,8 +63,9 @@ export const getAllProducts = async (): Promise<Product[]> => fetchProducts();
 
 export type ServiceParams = { q?: string; kategori?: string; urut?: string };
 
-export function getServices(p: ServiceParams = {}) {
-  const list = services.filter((s) => {
+export async function getServices(p: ServiceParams = {}): Promise<Service[]> {
+  const dbServices = await fetchServices();
+  const list = dbServices.filter((s) => {
     if (p.q && !has(`${s.name} ${s.description} ${s.category}`, p.q)) return false;
     if (p.kategori && p.kategori !== "semua" && s.categorySlug !== p.kategori) return false;
     return true;
@@ -74,16 +76,18 @@ export function getServices(p: ServiceParams = {}) {
   return list;
 }
 
-export const getService = (slug: string) => services.find((s) => s.slug === slug);
-export const getAllServices = () => services;
+export const getService = async (slug: string): Promise<Service | undefined> =>
+  (await fetchServices()).find((s) => s.slug === slug);
+export const getAllServices = async (): Promise<Service[]> => fetchServices();
 
 export type SearchParams = { q?: string; jenis?: string; urut?: string };
 
 export async function searchAll({ q = "", jenis = "semua", urut = "relevan" }: SearchParams) {
-  const [villages, womanpreneurs, dbProducts] = await Promise.all([
+  const [villages, womanpreneurs, dbProducts, dbServices] = await Promise.all([
     fetchVillages(),
     fetchStores(),
     fetchProducts(),
+    fetchServices(),
   ]);
   const storeMap = new Map(womanpreneurs.map((s) => [s.slug, s]));
   const match = (s: string) => !q || has(s, q);
@@ -93,7 +97,7 @@ export async function searchAll({ q = "", jenis = "semua", urut = "relevan" }: S
     ? dbProducts.filter((x) => match(`${x.name} ${x.description} ${storeMap.get(x.storeSlug)?.businessName ?? ""}`))
     : [];
   let svcs = show("jasa")
-    ? services.filter((x) => match(`${x.name} ${x.description} ${x.category}`))
+    ? dbServices.filter((x) => match(`${x.name} ${x.description} ${x.category}`))
     : [];
   const wps = show("womanpreneur")
     ? womanpreneurs.filter((x) => match(`${x.name} ${x.businessName} ${x.description}`))
@@ -147,4 +151,5 @@ export const getWomanpreneur = async (slug: string): Promise<Womanpreneur | unde
 export const getAllWomanpreneurs = async (): Promise<Womanpreneur[]> => fetchStores();
 export const getProductsByStore = async (storeSlug: string): Promise<Product[]> =>
   (await fetchProducts()).filter((p) => p.storeSlug === storeSlug);
-export const getServicesByStore = (storeSlug: string) => services.filter((s) => s.storeSlug === storeSlug);
+export const getServicesByStore = async (storeSlug: string): Promise<Service[]> =>
+  (await fetchServices()).filter((s) => s.storeSlug === storeSlug);

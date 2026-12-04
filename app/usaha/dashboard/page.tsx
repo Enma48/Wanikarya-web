@@ -6,8 +6,8 @@ import { useOrders } from "@/components/OrdersProvider";
 import { useSession } from "@/components/AuthProvider";
 import { RESPONSE_MS, addMs, fmtDate, subtotal } from "@/lib/orders";
 import { rupiah } from "@/lib/format";
-import { services } from "@/lib/data";
 import { getMyProductsAction, type SellerProduct } from "@/app/actions/products";
+import { getMyServicesAction, type SellerService } from "@/app/actions/services";
 import ImageBox from "@/components/ImageBox";
 import {
   LayoutDashboard,
@@ -29,23 +29,30 @@ export default function DashboardUsahaPage() {
   const { session } = useSession();
 
   const [myProducts, setMyProducts] = useState<SellerProduct[] | null>(null);
+  const [myServices, setMyServices] = useState<SellerService[] | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getMyProductsAction().then((res) => {
-      if (cancelled) return;
-      if (res.ok && res.data) {
-        setMyProducts(res.data);
-      } else {
-        setFetchError(res.error ?? "Gagal memuat produk.");
+    Promise.all([getMyProductsAction(), getMyServicesAction()]).then(
+      ([prodRes, svcRes]) => {
+        if (cancelled) return;
+        if (prodRes.ok && prodRes.data) {
+          setMyProducts(prodRes.data);
+        } else {
+          setFetchError(prodRes.error ?? "Gagal memuat produk.");
+        }
+        if (svcRes.ok && svcRes.data) {
+          setMyServices(svcRes.data);
+        } else {
+          setFetchError((prev) => prev ?? svcRes.error ?? "Gagal memuat layanan wisata.");
+        }
       }
-    });
+    );
     return () => { cancelled = true; };
   }, []);
 
   const mine = orders.filter((o) => o.storeSlug === session?.storeSlug);
-  const myServices = services.filter((s) => s.storeSlug === session?.storeSlug);
   const activeProducts = myProducts
     ? myProducts.filter((p) => p.is_active && p.stock > 0)
     : null;
@@ -325,11 +332,11 @@ export default function DashboardUsahaPage() {
                 Terima reservasi rombongan untuk petik salak dan belajar membuat dodol salak.
               </p>
             </div>
-            {myServices[0] && (
+            {myServices?.[0] && (
               <div className="rounded-lg bg-cream/70 px-3 py-2 text-xs space-y-0.5">
                 <p className="font-semibold text-ink">{myServices[0].name}</p>
                 <p className="text-ink/60">
-                  Rp {myServices[0].priceFrom?.toLocaleString("id-ID")} / orang • 1 Paket Terbuka
+                  Rp {myServices[0].price_from?.toLocaleString("id-ID")} / orang • 1 Paket Terbuka
                 </p>
               </div>
             )}

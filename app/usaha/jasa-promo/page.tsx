@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { services as allServices } from "@/lib/data";
 import { getMyProductsAction, type SellerProduct } from "@/app/actions/products";
+import { getMyServicesAction, type SellerService } from "@/app/actions/services";
 import { useSession } from "@/components/AuthProvider";
 import { rupiah } from "@/lib/format";
 import ImageBox from "@/components/ImageBox";
@@ -64,20 +64,27 @@ const mockPromos: Promo[] = [
 
 export default function JasaPromoPage() {
   const { session } = useSession();
-  const myServices = allServices.filter((s) => s.storeSlug === session?.storeSlug);
+  const [myServices, setMyServices] = useState<SellerService[] | null>(null);
   const [myProducts, setMyProducts] = useState<SellerProduct[] | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    getMyProductsAction().then((res) => {
-      if (cancelled) return;
-      if (res.ok && res.data) {
-        setMyProducts(res.data);
-      } else {
-        setFetchError(res.error ?? "Gagal memuat produk.");
+    Promise.all([getMyProductsAction(), getMyServicesAction()]).then(
+      ([prodRes, svcRes]) => {
+        if (cancelled) return;
+        if (prodRes.ok && prodRes.data) {
+          setMyProducts(prodRes.data);
+        } else {
+          setFetchError(prodRes.error ?? "Gagal memuat produk.");
+        }
+        if (svcRes.ok && svcRes.data) {
+          setMyServices(svcRes.data);
+        } else {
+          setFetchError((prev) => prev ?? svcRes.error ?? "Gagal memuat layanan wisata.");
+        }
       }
-    });
+    );
     return () => { cancelled = true; };
   }, []);
 
@@ -184,7 +191,7 @@ export default function JasaPromoPage() {
           </div>
 
           {/* Service List */}
-          {myServices.map((svc) => (
+          {(myServices ?? []).map((svc) => (
             <div
               key={svc.slug}
               className="rounded-2xl bg-white ring-1 ring-cream shadow-sm overflow-hidden"
@@ -193,7 +200,7 @@ export default function JasaPromoPage() {
                 {/* Image */}
                 <div className="relative h-52 sm:h-auto sm:w-64 shrink-0">
                   <ImageBox
-                    src={svc.image}
+                    src={svc.image_url}
                     alt={svc.name}
                     className="h-full w-full object-cover"
                   />
@@ -257,7 +264,7 @@ export default function JasaPromoPage() {
                     <div>
                       <p className="text-xs text-ink/50">Tarif Partisipasi</p>
                       <p className="font-serif text-xl font-bold text-terracotta">
-                        Rp {svc.priceFrom?.toLocaleString("id-ID")} / orang
+                        Rp {svc.price_from?.toLocaleString("id-ID")} / orang
                       </p>
                       <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                         Layanan Aktif

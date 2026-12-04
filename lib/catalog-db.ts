@@ -1,7 +1,7 @@
 // Katalog desa dan toko dari Supabase (hanya dipakai di server).
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
-import type { Product, Village, Womanpreneur } from "./data";
+import type { Product, Service, Village, Womanpreneur } from "./data";
 
 export const fetchVillages = cache(async (): Promise<Village[]> => {
   const supabase = await createClient();
@@ -90,6 +90,34 @@ export const fetchProducts = cache(async (): Promise<Product[]> => {
       packaging: r.packaging ?? undefined,
       pirt: r.pirt ?? undefined,
       halal: r.halal ?? undefined,
+    };
+  });
+});
+
+export const fetchServices = cache(async (): Promise<Service[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("services")
+    .select("*, stores!inner(slug)")
+    .eq("is_active", true)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(`Gagal memuat jasa wisata: ${error.message}`);
+
+  return (data ?? []).map((r): Service => {
+    const s = Array.isArray(r.stores) ? r.stores[0] : r.stores;
+    return {
+      slug: r.slug,
+      name: r.name,
+      description: r.description,
+      priceFrom: r.price_from ?? undefined,
+      category: r.category,
+      categorySlug: r.category_slug,
+      duration: r.duration,
+      storeSlug: s?.slug ?? "",
+      image: r.image_url,
+      createdAt: r.created_at,
     };
   });
 });
