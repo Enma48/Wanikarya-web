@@ -278,9 +278,9 @@ function OrderCard({
   // Image fallback
   const fallbackImage =
     firstItem?.name.toLowerCase().includes("batik") || firstItem?.name.toLowerCase().includes("syal")
-      ? "/images/batik-1.jpg"
+      ? "/images/selendang-batik.jpg"
       : firstItem?.name.toLowerCase().includes("anyam") || firstItem?.name.toLowerCase().includes("keranjang")
-      ? "/images/anyaman-1.jpg"
+      ? "/images/keranjang-bambu.jpg"
       : firstItem?.name.toLowerCase().includes("sirup")
       ? "/images/sirup-salak.jpg"
       : "/images/keripik-salak.jpg";

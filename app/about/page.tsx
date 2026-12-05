@@ -110,7 +110,7 @@ export default function AboutPage() {
 
         <div className="mt-16 grid items-center gap-10 md:grid-cols-2">
           <ImageBox
-            src="/images/desa-gabugan.jpg"
+            src="/images/hero.jpg"
             alt="Pendampingan digital womanpreneur Desa Wisata Gabugan"
             className="h-64 w-full rounded-3xl shadow-sm md:h-72"
           />

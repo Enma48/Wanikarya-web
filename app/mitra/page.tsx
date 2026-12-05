@@ -104,7 +104,7 @@ export default function MitraPage() {
 
           <div className="relative pb-6">
             <ImageBox
-              src="/images/desa-gabugan.jpg"
+              src="/images/hero.jpg"
               alt="Kolaborasi perempuan perajin Desa Wisata Gabugan"
               className="h-80 w-full rounded-3xl shadow-lg md:h-96"
             />
