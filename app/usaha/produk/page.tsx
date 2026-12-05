@@ -599,11 +599,12 @@ export default function ProdukPage() {
               {/* Deskripsi */}
               <div>
                 <label className="text-xs font-semibold text-ink/60 flex justify-between">
-                  Deskripsi &amp; Cerita Produk
+                  Deskripsi &amp; Cerita Produk *
                   <span className="font-normal">Bercerita untuk Wisatawan</span>
                 </label>
                 <textarea
                   rows={4}
+                  required
                   value={editForm.description}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })}
                   className="mt-1 w-full rounded-lg bg-cream/50 px-3 py-2 text-sm outline-none ring-1 ring-cream focus:ring-terracotta resize-none"
