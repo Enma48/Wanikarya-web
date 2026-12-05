@@ -18,9 +18,10 @@ export type Product = {
   label: string; highlights: [string, string]; featured?: boolean; createdAt: string;
   weight?: string; packaging?: string; pirt?: string; halal?: string;
 };
+
 export type Service = {
   slug: string; name: string; description: string; priceFrom?: number;
-  category: string; categorySlug: string; duration: string; storeSlug: string; image: string; createdAt: string;
+  category: string; categorySlug: string; duration: string; storeSlug: string; gallery?: string[]; image: string; createdAt: string;
 };
 
 export const categories = [

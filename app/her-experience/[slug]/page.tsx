@@ -13,6 +13,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import ImageBox from "@/components/ImageBox";
+import ServiceGallery from "@/components/ServiceGallery";
 import { getService, getStore, getVillage, getServices } from "@/lib/queries";
 import { rupiah } from "@/lib/format";
 
@@ -86,18 +87,8 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
         </div>
 
         {/* Galeri Foto Layanan */}
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          <div className="md:col-span-2 overflow-hidden rounded-2xl bg-cream shadow-sm">
-            <ImageBox src={s.image} alt={s.name} className="h-80 w-full object-cover sm:h-96" />
-          </div>
-          <div className="grid grid-rows-2 gap-4">
-            <div className="overflow-hidden rounded-2xl bg-cream shadow-sm">
-              <ImageBox src="/images/market-2.jpg" alt="Pawon Tradisional" className="h-44 w-full object-cover" />
-            </div>
-            <div className="overflow-hidden rounded-2xl bg-cream shadow-sm">
-              <ImageBox src="/images/market-1.jpg" alt="Suasana Sanggar Desa" className="h-44 w-full object-cover" />
-            </div>
-          </div>
+        <div className="mt-6 mb-8 md:mt-8">
+          <ServiceGallery mainImage={s.image} gallery={s.gallery} title={s.name} />
         </div>
 
         {/* Bar Indikator Cepat */}

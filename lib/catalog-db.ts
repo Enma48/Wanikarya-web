@@ -116,6 +116,7 @@ export const fetchServices = cache(async (): Promise<Service[]> => {
       categorySlug: r.category_slug,
       duration: r.duration,
       storeSlug: s?.slug ?? "",
+      gallery: r.gallery_urls ?? [],
       image: r.image_url,
       createdAt: r.created_at,
     };
