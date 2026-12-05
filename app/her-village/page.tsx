@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import ImageBox from "@/components/ImageBox";
 import ProductCard from "@/components/ProductCard";
-import { villages, womanpreneurs, products, services } from "@/lib/data";
+import { getAllProducts, getAllServices, getAllVillages, getAllWomanpreneurs } from "@/lib/queries";
 import { rupiah } from "@/lib/format";
 
 export const metadata = {
@@ -23,8 +23,22 @@ export const metadata = {
     "Menelusuri pesona desa-desa wisata tempat bertumbuhnya kemandirian dan kreativitas perempuan nusantara.",
 };
 
-export default function HerVillagePage() {
+export default async function HerVillagePage() {
+  const [villages, womanpreneurs, products, services] = await Promise.all([
+    getAllVillages(),
+    getAllWomanpreneurs(),
+    getAllProducts(),
+    getAllServices(),
+  ]);
   const v = villages[0]; // Desa Wisata Gabugan
+  if (!v) {
+    return (
+      <div className="mx-auto max-w-7xl px-6 py-24 text-center">
+        <h1 className="font-serif text-2xl font-bold text-forest">Belum ada desa wisata terdaftar</h1>
+        <p className="mt-2 text-sm text-ink/70">Silakan kembali lagi nanti.</p>
+      </div>
+  );
+}
   const featuredProds = products.slice(0, 3);
   const villageServices = services.slice(0, 3);
   const villageWps = womanpreneurs.slice(0, 4);

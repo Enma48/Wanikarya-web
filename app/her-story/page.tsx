@@ -18,8 +18,8 @@ import {
 } from "lucide-react";
 import WomanpreneurCard from "@/components/WomanpreneurCard";
 import WomanpreneurFilter from "@/components/WomanpreneurFilter";
-import { categories, villages, womanpreneurs } from "@/lib/data";
-import { getWomanpreneurs } from "@/lib/queries";
+import { categories } from "@/lib/data";
+import { getAllVillages, getAllWomanpreneurs, getWomanpreneurs } from "@/lib/queries";
 
 export const metadata = {
   title: "HerStory | WaniKarya",
@@ -51,7 +51,11 @@ export default async function HerStoryDirectoryPage({
   searchParams: Promise<SP>;
 }) {
   const sp = await searchParams;
-  const all = getWomanpreneurs(sp);
+  const [all, villages, allWomanpreneurs] = await Promise.all([
+    getWomanpreneurs(sp),
+    getAllVillages(),
+    getAllWomanpreneurs(),
+  ]);
   const limit = Math.max(PAGE_SIZE, Number(sp.limit) || PAGE_SIZE);
   const list = all.slice(0, limit);
 
@@ -83,7 +87,7 @@ export default async function HerStoryDirectoryPage({
                 <Users size={22} />
               </div>
               <div>
-                <p className="font-serif text-2xl font-bold text-ink">{womanpreneurs.length} Sosok</p>
+                <p className="font-serif text-2xl font-bold text-ink">{allWomanpreneurs.length} Sosok</p>
                 <p className="text-xs text-ink/65">Terdaftar di Desa Wisata Gabugan</p>
               </div>
             </div>
@@ -144,7 +148,7 @@ export default async function HerStoryDirectoryPage({
       <section className="mx-auto max-w-7xl px-6 pb-16">
         <Suspense>
           <WomanpreneurFilter
-            total={womanpreneurs.length}
+            total={allWomanpreneurs.length}
             shown={list.length}
             villages={villages.map((v) => [v.slug, v.name])}
             categories={categories.map((c) => [c.slug, c.name])}

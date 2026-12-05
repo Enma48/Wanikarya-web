@@ -1,20 +1,31 @@
-// Semua pengambilan data lewat file ini. Nanti ganti isinya dengan query Supabase.
-import { products, services, villages, womanpreneurs, stores, categories, serviceCategories } from "./data";
-import type { Product, Womanpreneur, Service, Village } from "./data";
+// Semua pengambilan data lewat file ini (desa, toko, produk, dan jasa dari Supabase).
+import { categories } from "./data";
+import type { Product, Service, Womanpreneur, Village } from "./data";
+import { fetchVillages, fetchStores, fetchProducts, fetchServices } from "./catalog-db";
+import { finalPrice } from "./format";
 
-export const finalPrice = (p: Product) =>
-  p.promoPercent ? Math.round(p.price * (1 - p.promoPercent / 100)) : p.price;
+export { finalPrice } from "./format";
 
-export const getStore = (slug: string) => stores.find((s) => s.slug === slug)!;
-export const getVillage = (slug: string) => villages.find((v) => v.slug === slug)!;
-export const getAllVillages = () => villages;
+export const getStore = async (slug: string): Promise<Womanpreneur | undefined> =>
+  (await fetchStores()).find((s) => s.slug === slug);
 
-export function getStats() {
+export const getVillage = async (slug: string): Promise<Village | undefined> =>
+  (await fetchVillages()).find((v) => v.slug === slug);
+
+export const getAllVillages = async (): Promise<Village[]> => fetchVillages();
+
+export async function getStats() {
+  const [villages, stores, dbProducts, dbServices] = await Promise.all([
+    fetchVillages(),
+    fetchStores(),
+    fetchProducts(),
+    fetchServices(),
+  ]);
   return {
     villages: villages.length,
-    womanpreneurs: womanpreneurs.filter((w) => w.verified).length,
-    products: products.length,
-    services: services.length,
+    womanpreneurs: stores.filter((w) => w.verified).length,
+    products: dbProducts.length,
+    services: dbServices.length,
   };
 }
 
@@ -22,9 +33,15 @@ const has = (hay: string, q: string) => hay.toLowerCase().includes(q.toLowerCase
 
 export type MarketParams = { q?: string; kategori?: string; desa?: string; harga?: string; urut?: string };
 
-export function getProducts(p: MarketParams = {}, source: Product[] = products) {
-  const list = source.filter((x) => {
-    const store = getStore(x.storeSlug);
+export async function getProducts(p: MarketParams = {}, source?: Product[]) {
+  const [stores, productList] = await Promise.all([
+    fetchStores(),
+    source ? Promise.resolve(source) : fetchProducts(),
+  ]);
+  const storeMap = new Map(stores.map((s) => [s.slug, s]));
+  const list = productList.filter((x) => {
+    const store = storeMap.get(x.storeSlug);
+    if (!store) return false;
     if (p.q && !has(`${x.name} ${x.description} ${store.businessName}`, p.q)) return false;
     if (p.kategori && x.categorySlug !== p.kategori) return false;
     if (p.desa && store.villageSlug !== p.desa) return false;
@@ -40,13 +57,15 @@ export function getProducts(p: MarketParams = {}, source: Product[] = products) 
   return list;
 }
 
-export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
-export const getAllProducts = () => products;
+export const getProduct = async (slug: string): Promise<Product | undefined> =>
+  (await fetchProducts()).find((p) => p.slug === slug);
+export const getAllProducts = async (): Promise<Product[]> => fetchProducts();
 
 export type ServiceParams = { q?: string; kategori?: string; urut?: string };
 
-export function getServices(p: ServiceParams = {}) {
-  const list = services.filter((s) => {
+export async function getServices(p: ServiceParams = {}): Promise<Service[]> {
+  const dbServices = await fetchServices();
+  const list = dbServices.filter((s) => {
     if (p.q && !has(`${s.name} ${s.description} ${s.category}`, p.q)) return false;
     if (p.kategori && p.kategori !== "semua" && s.categorySlug !== p.kategori) return false;
     return true;
@@ -57,20 +76,28 @@ export function getServices(p: ServiceParams = {}) {
   return list;
 }
 
-export const getService = (slug: string) => services.find((s) => s.slug === slug);
-export const getAllServices = () => services;
+export const getService = async (slug: string): Promise<Service | undefined> =>
+  (await fetchServices()).find((s) => s.slug === slug);
+export const getAllServices = async (): Promise<Service[]> => fetchServices();
 
 export type SearchParams = { q?: string; jenis?: string; urut?: string };
 
-export function searchAll({ q = "", jenis = "semua", urut = "relevan" }: SearchParams) {
+export async function searchAll({ q = "", jenis = "semua", urut = "relevan" }: SearchParams) {
+  const [villages, womanpreneurs, dbProducts, dbServices] = await Promise.all([
+    fetchVillages(),
+    fetchStores(),
+    fetchProducts(),
+    fetchServices(),
+  ]);
+  const storeMap = new Map(womanpreneurs.map((s) => [s.slug, s]));
   const match = (s: string) => !q || has(s, q);
   const show = (j: string) => jenis === "semua" || jenis === j;
 
   let prods = show("produk")
-    ? products.filter((x) => match(`${x.name} ${x.description} ${getStore(x.storeSlug).businessName}`))
+    ? dbProducts.filter((x) => match(`${x.name} ${x.description} ${storeMap.get(x.storeSlug)?.businessName ?? ""}`))
     : [];
   let svcs = show("jasa")
-    ? services.filter((x) => match(`${x.name} ${x.description} ${x.category}`))
+    ? dbServices.filter((x) => match(`${x.name} ${x.description} ${x.category}`))
     : [];
   const wps = show("womanpreneur")
     ? womanpreneurs.filter((x) => match(`${x.name} ${x.businessName} ${x.description}`))
@@ -94,7 +121,8 @@ export function searchAll({ q = "", jenis = "semua", urut = "relevan" }: SearchP
 
 export type WomanpreneurParams = { q?: string; kategori?: string; desa?: string; urut?: string };
 
-export function getWomanpreneurs(p: WomanpreneurParams = {}) {
+export async function getWomanpreneurs(p: WomanpreneurParams = {}) {
+  const womanpreneurs = await fetchStores();
   const list = womanpreneurs.filter((w) => {
     if (p.q && !has(`${w.name} ${w.businessName} ${w.category} ${w.description} ${w.quote}`, p.q)) return false;
     if (p.kategori) {
@@ -118,7 +146,10 @@ export function getWomanpreneurs(p: WomanpreneurParams = {}) {
   return list;
 }
 
-export const getWomanpreneur = (slug: string) => womanpreneurs.find((w) => w.slug === slug);
-export const getAllWomanpreneurs = () => womanpreneurs;
-export const getProductsByStore = (storeSlug: string) => products.filter((p) => p.storeSlug === storeSlug);
-export const getServicesByStore = (storeSlug: string) => services.filter((s) => s.storeSlug === storeSlug);
+export const getWomanpreneur = async (slug: string): Promise<Womanpreneur | undefined> =>
+  (await fetchStores()).find((w) => w.slug === slug);
+export const getAllWomanpreneurs = async (): Promise<Womanpreneur[]> => fetchStores();
+export const getProductsByStore = async (storeSlug: string): Promise<Product[]> =>
+  (await fetchProducts()).filter((p) => p.storeSlug === storeSlug);
+export const getServicesByStore = async (storeSlug: string): Promise<Service[]> =>
+  (await fetchServices()).filter((s) => s.storeSlug === storeSlug);

@@ -31,16 +31,12 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const w = getWomanpreneur(slug);
+  const w = await getWomanpreneur(slug);
   if (!w) return { title: "Profil Tidak Ditemukan | WaniKarya" };
   return {
     title: `${w.name} (${w.businessName}) | HerStory – WaniKarya`,
     description: `${w.name} - ${w.businessName}. ${w.description}`,
   };
-}
-
-export function generateStaticParams() {
-  return getAllWomanpreneurs().map((w) => ({ slug: w.slug }));
 }
 
 export default async function HerStoryDetailPage({
@@ -49,16 +45,19 @@ export default async function HerStoryDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const w = getWomanpreneur(slug);
+  const w = await getWomanpreneur(slug);
 
   if (!w) {
     notFound();
   }
 
-  const village = getVillage(w.villageSlug);
-  const prods = getProductsByStore(w.slug);
-  const svcs = getServicesByStore(w.slug);
-  const others = getAllWomanpreneurs()
+  const [village, allWomanpreneurs, prods, svcs] = await Promise.all([
+    getVillage(w.villageSlug),
+    getAllWomanpreneurs(),
+    getProductsByStore(w.slug),
+    getServicesByStore(w.slug),
+  ]);
+  const others = allWomanpreneurs
     .filter((other) => other.slug !== w.slug)
     .slice(0, 3);
 
@@ -104,7 +103,7 @@ export default async function HerStoryDetailPage({
                 {w.category}
               </span>
               <span className="flex items-center gap-1 rounded-full bg-sand/30 px-3 py-1 text-xs font-medium text-ink/80">
-                <MapPin size={12} className="text-terracotta" /> {village.name}
+                <MapPin size={12} className="text-terracotta" /> {village?.name ?? ""}
               </span>
             </div>
 
@@ -135,12 +134,17 @@ export default async function HerStoryDetailPage({
               >
                 <MessageCircle size={16} /> Hubungi Pemilik Usaha
               </a>
-              {prods.length > 0 && (
+              {(prods.length > 0 || svcs.length > 0) && (
                 <a
                   href="#katalog"
                   className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-ink/80 ring-1 ring-cream hover:bg-cream"
                 >
-                  <ShoppingBag size={15} /> Lihat {prods.length} Produk
+                  <ShoppingBag size={15} />{" "}
+                  {prods.length > 0 && svcs.length > 0
+                    ? `Lihat ${prods.length} Produk & ${svcs.length} Jasa`
+                    : prods.length > 0
+                      ? `Lihat ${prods.length} Produk`
+                      : `Lihat ${svcs.length} Jasa Wisata`}
                 </a>
               )}
             </div>
@@ -220,13 +224,13 @@ export default async function HerStoryDetailPage({
           <div className="rounded-2xl bg-cream/60 p-6 flex flex-col justify-between">
             <div>
               <span className="font-serif text-sm font-bold text-sage">06 • JEJARING DESA</span>
-              <h3 className="mt-2 font-serif text-lg font-bold text-forest">Bagian dari {village.name}</h3>
+              <h3 className="mt-2 font-serif text-lg font-bold text-forest">Bagian dari {village?.name ?? "Desa Wisata"}</h3>
               <p className="mt-2 text-xs leading-relaxed text-ink/75">
                 Usaha ini terdaftar dan diverifikasi oleh Pokdarwis desa wisata Gabugan sebagai pilar ekonomi perempuan.
               </p>
             </div>
             <Link
-              href={`/her-village/${village.slug}`}
+              href={`/her-village/${village?.slug ?? "gabugan"}`}
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-terracotta hover:underline"
             >
               Jelajahi Profil Desa Gabugan <ArrowRight size={13} />
@@ -405,7 +409,7 @@ export default async function HerStoryDetailPage({
                 <h2 className="font-serif text-2xl font-bold">Womanpreneur Lain di Gabugan</h2>
               </div>
               <Link href="/her-story" className="text-sm font-semibold text-terracotta hover:underline">
-                Lihat Semua ({getAllWomanpreneurs().length}) →
+                Lihat Semua ({allWomanpreneurs.length}) →
               </Link>
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

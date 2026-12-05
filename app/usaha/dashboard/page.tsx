@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useOrders } from "@/components/OrdersProvider";
 import { useSession } from "@/components/AuthProvider";
 import { RESPONSE_MS, addMs, fmtDate, subtotal } from "@/lib/orders";
 import { rupiah } from "@/lib/format";
-import { products, services } from "@/lib/data";
+import { getMyProductsAction, type SellerProduct } from "@/app/actions/products";
+import { getMyServicesAction, type SellerService } from "@/app/actions/services";
 import ImageBox from "@/components/ImageBox";
 import {
   LayoutDashboard,
@@ -26,17 +28,48 @@ export default function DashboardUsahaPage() {
   const { orders } = useOrders();
   const { session } = useSession();
 
+  const [myProducts, setMyProducts] = useState<SellerProduct[] | null>(null);
+  const [myServices, setMyServices] = useState<SellerService[] | null>(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([getMyProductsAction(), getMyServicesAction()]).then(
+      ([prodRes, svcRes]) => {
+        if (cancelled) return;
+        if (prodRes.ok && prodRes.data) {
+          setMyProducts(prodRes.data);
+        } else {
+          setFetchError(prodRes.error ?? "Gagal memuat produk.");
+        }
+        if (svcRes.ok && svcRes.data) {
+          setMyServices(svcRes.data);
+        } else {
+          setFetchError((prev) => prev ?? svcRes.error ?? "Gagal memuat layanan wisata.");
+        }
+      }
+    );
+    return () => { cancelled = true; };
+  }, []);
+
   const mine = orders.filter((o) => o.storeSlug === session?.storeSlug);
-  const myProducts = products.filter((p) => p.storeSlug === session?.storeSlug);
-  const myServices = services.filter((s) => s.storeSlug === session?.storeSlug);
-  const activeProducts = myProducts.filter((p) => p.stock > 0);
-  const promoProducts = myProducts.filter((p) => (p.promoPercent ?? 0) > 0);
+  const activeProducts = myProducts
+    ? myProducts.filter((p) => p.is_active && p.stock > 0)
+    : null;
+  const promoProducts = myProducts
+    ? myProducts.filter((p) => (p.promo_percent ?? 0) > 0)
+    : null;
 
   const perluDiproses = mine.filter((o) => o.status === "dibayarkan");
   const siapDikirim = mine.filter((o) => o.status === "dikemas");
 
   return (
     <div className="space-y-8">
+      {fetchError && (
+        <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
+          ⚠ {fetchError}
+        </div>
+      )}
       {/* Header */}
       <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-cream">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -230,9 +263,9 @@ export default function DashboardUsahaPage() {
             </div>
             <div className="flex gap-2 text-xs">
               <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-700 font-medium">
-                <CheckCircle2 size={11} /> {activeProducts.length} Aktif
+                <CheckCircle2 size={11} /> {activeProducts ? activeProducts.length : "–"} Aktif
               </span>
-              {promoProducts.length > 0 && (
+              {promoProducts && promoProducts.length > 0 && (
                 <span className="flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 text-orange-700 font-medium">
                   <Percent size={11} /> {promoProducts.length} Promo
                 </span>
@@ -264,11 +297,11 @@ export default function DashboardUsahaPage() {
                 Tarik lebih banyak pembeli luar kota dengan potongan harga musim panen.
               </p>
             </div>
-            {promoProducts[0] && (
+            {promoProducts?.[0] && (
               <div className="rounded-lg bg-cream/70 px-3 py-2 text-xs space-y-0.5">
                 <p className="font-semibold text-terracotta">Diskon Manis Pembuka Panen</p>
                 <div className="flex gap-3 text-ink/70">
-                  <span>Potongan langsung {promoProducts[0].promoPercent}%</span>
+                  <span>Potongan langsung {promoProducts[0].promo_percent}%</span>
                   <span>Berlaku s/d Akhir Bulan</span>
                 </div>
               </div>
@@ -299,11 +332,11 @@ export default function DashboardUsahaPage() {
                 Terima reservasi rombongan untuk petik salak dan belajar membuat dodol salak.
               </p>
             </div>
-            {myServices[0] && (
+            {myServices?.[0] && (
               <div className="rounded-lg bg-cream/70 px-3 py-2 text-xs space-y-0.5">
                 <p className="font-semibold text-ink">{myServices[0].name}</p>
                 <p className="text-ink/60">
-                  Rp {myServices[0].priceFrom?.toLocaleString("id-ID")} / orang • 1 Paket Terbuka
+                  Rp {myServices[0].price_from?.toLocaleString("id-ID")} / orang • 1 Paket Terbuka
                 </p>
               </div>
             )}

@@ -138,7 +138,7 @@ export default function KontakPage() {
             {/* Location card */}
             <div className="relative overflow-hidden rounded-3xl ring-1 ring-sand/30">
               <ImageBox
-                src="/images/desa-gabugan.jpg"
+                src="/images/hero.jpg"
                 alt="Lokasi Desa Wisata Gabugan, Sleman"
                 className="h-52 w-full"
               />

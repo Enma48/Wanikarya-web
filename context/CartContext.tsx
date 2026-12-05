@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import type { Product } from "@/lib/data";
-import { finalPrice } from "@/lib/queries";
+import { finalPrice } from "@/lib/format";
 
 export interface CartItem {
   slug: string;

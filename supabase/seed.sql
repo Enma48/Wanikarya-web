@@ -379,3 +379,95 @@ BEGIN
   RAISE NOTICE 'Seed WaniKarya selesai! Toko Bu Sumarsih ID: %, Pembeli ID: %', v_store_sumarsih, v_pembeli_id;
 END;
 $$;
+
+-- Seed 6 Jasa Wisata Awal (dari lib/data.ts) — idempoten & terpisah dari blok DO $$
+INSERT INTO public.services (
+  store_id, slug, name, description, price_from, category, category_slug, duration, image_url, is_active, created_at
+)
+SELECT s.id, v.slug, v.name, v.description, v.price_from, v.category, v.category_slug, v.duration, v.image_url, true, v.created_at::timestamptz
+FROM (
+  VALUES
+    (
+      'bu-sumarsih',
+      'kebun-salak-kelas-dapur',
+      'Jelajahi Kebun Salak & Kelas Olahan Dapur Desa',
+      'Susuri kebun salak pondoh bersama pemandu perempuan lokal, petik buah langsung dari pohonnya, dan belajar mengolah selai salak di Pawon Lestari.',
+      85000,
+      'Agrowisata & Kuliner',
+      'agrowisata',
+      '3 Jam',
+      '/images/jasa-kebun-salak.jpg',
+      '2026-11-19'
+    ),
+    (
+      'bu-hartini',
+      'workshop-batik-tulis-pewarna-alam',
+      'Belajar Membatik Pewarna Alami Tanpa Kimia',
+      'Belajar mencanting dan mencelup kain dengan pewarna daun tarum bersama pembatik Gabugan.',
+      120000,
+      'Workshop & Kreativitas',
+      'workshop-kreativitas',
+      '4 Jam',
+      '/images/jasa-batik.jpg',
+      '2026-11-11'
+    ),
+    (
+      'bu-wagiyem',
+      'live-in-rumah-joglo-pawon',
+      'Live-In Hangat Rumah Joglo Pawon Ndeso',
+      'Menginap di rumah joglo warga dengan sarapan masakan pawon tradisional dan kegiatan pedesaan yang asri.',
+      250000,
+      'Akomodasi',
+      'akomodasi',
+      'Per Malam',
+      '/images/jasa-homestay.jpg',
+      '2026-11-06'
+    ),
+    (
+      'mbak-ratih',
+      'tur-sepeda-susur-parit-sawah',
+      'Tur Sepeda Pagi Susur Parit & Sawah Turi',
+      'Susuri jalan desa melewati parit irigasi tradisional dan hamparan sawah Turi bersama pemandu lokal ramah.',
+      65000,
+      'Aktivitas Alam & Tour',
+      'aktivitas-alam',
+      '2 Jam',
+      '/images/jasa-sepeda.jpg',
+      '2026-11-17'
+    ),
+    (
+      'bu-wagiyem',
+      'meracik-jamu-tradisional-leluhur',
+      'Meracik Jamu Tradisional Warisan Leluhur',
+      'Mengenal empon-empon dan meracik jamu kunyit asam sendiri dari bahan alami petik langsung dari kebun.',
+      50000,
+      'Budaya & Tradisi',
+      'budaya-tradisi',
+      '2 Jam',
+      '/images/jasa-jamu.jpg',
+      '2026-11-09'
+    ),
+    (
+      'bu-sumarsih',
+      'paket-live-in-desa',
+      'Paket Live-in Desa 2 Hari 1 Malam',
+      'Menginap di rumah warga, ikut kegiatan harian desa, dan belajar kuliner tradisional bersama keluarga angkat.',
+      250000,
+      'Event & Paket',
+      'event-paket',
+      '2 Hari',
+      '/images/jasa-live-in.jpg',
+      '2026-11-14'
+    )
+) AS v(store_slug, slug, name, description, price_from, category, category_slug, duration, image_url, created_at)
+JOIN public.stores s ON s.slug = v.store_slug
+ON CONFLICT (slug) DO UPDATE
+SET store_id = EXCLUDED.store_id,
+    name = EXCLUDED.name,
+    description = EXCLUDED.description,
+    price_from = EXCLUDED.price_from,
+    category = EXCLUDED.category,
+    category_slug = EXCLUDED.category_slug,
+    duration = EXCLUDED.duration,
+    image_url = EXCLUDED.image_url,
+    is_active = EXCLUDED.is_active;

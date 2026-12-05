@@ -4,11 +4,11 @@ import { MapPin, Phone, Mail, Clock, ArrowRight, ArrowLeft, ShieldCheck } from "
 import ImageBox from "@/components/ImageBox";
 import ProductCard from "@/components/ProductCard";
 import WomanpreneurCard from "@/components/WomanpreneurCard";
-import { getVillage, getAllVillages, getProducts, getServices, getWomanpreneurs } from "@/lib/queries";
+import { getVillage, getProducts, getWomanpreneurs } from "@/lib/queries";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const v = getVillage(slug);
+  const v = await getVillage(slug);
   if (!v) return { title: "Desa Tidak Ditemukan | WaniKarya" };
   return {
     title: `${v.name} | HerVillage – WaniKarya`,
@@ -16,20 +16,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export function generateStaticParams() {
-  return getAllVillages().map((v) => ({ slug: v.slug }));
-}
-
 export default async function VillageDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const v = getVillage(slug);
+  const v = await getVillage(slug);
 
   if (!v) {
     notFound();
   }
 
-  const villageProducts = getProducts({ desa: v.slug });
-  const villageWps = getWomanpreneurs({ desa: v.slug });
+  const [villageProducts, villageWps] = await Promise.all([
+    getProducts({ desa: v.slug }),
+    getWomanpreneurs({ desa: v.slug }),
+  ]);
 
   return (
     <>

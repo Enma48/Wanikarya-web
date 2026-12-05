@@ -4,9 +4,9 @@ import { Search, Shirt, Utensils, Sprout, Home, Shapes, Hammer, ChevronDown, Sea
 import ImageBox from "@/components/ImageBox";
 import ProductCard from "@/components/ProductCard";
 import MarketFilter from "@/components/MarketFilter";
-import { categories, villages } from "@/lib/data";
-import { getProducts } from "@/lib/queries";
-import { getDbProducts } from "@/lib/products-db";
+import { categories } from "@/lib/data";
+import { getAllVillages, getProducts } from "@/lib/queries";
+import { fetchProducts } from "@/lib/catalog-db";
 
 export const metadata = { title: "HerMarket | WaniKarya" };
 
@@ -24,8 +24,8 @@ type SP = { q?: string; kategori?: string; desa?: string; harga?: string; urut?:
 
 export default async function HerMarketPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const products = await getDbProducts();
-  const all = getProducts(sp, products);
+  const [products, villages] = await Promise.all([fetchProducts(), getAllVillages()]);
+  const all = await getProducts(sp, products);
   const limit = Math.max(PAGE_SIZE, Number(sp.limit) || PAGE_SIZE);
   const list = all.slice(0, limit);
 
@@ -69,9 +69,9 @@ export default async function HerMarketPage({ searchParams }: { searchParams: Pr
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <ImageBox src="/images/market-1.jpg" alt="Pembatik Gabugan" className="row-span-2 h-72 w-full rounded-2xl" />
-            <ImageBox src="/images/market-2.jpg" alt="Dapur pawon" className="h-34 w-full rounded-2xl" />
-            <ImageBox src="/images/market-3.jpg" alt="Pengrajin anyaman" className="h-34 w-full rounded-2xl" />
+            <ImageBox src="/images/batik_1.jpg" alt="Pembatik Gabugan" className="row-span-2 h-72 w-full rounded-2xl" />
+            <ImageBox src="/images/dodol-salak.jpg" alt="Dapur pawon" className="h-34 w-full rounded-2xl" />
+            <ImageBox src="/images/keranjang-bambu.jpg" alt="Pengrajin anyaman" className="h-34 w-full rounded-2xl" />
             <div className="col-span-2 rounded-xl bg-sage/15 p-4 text-sm">
               <p className="font-semibold">100% Produksi Desa</p>
               <p className="text-ink/75">Langsung mendanai kemandirian perempuan produsen</p>
