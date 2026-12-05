@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { getMyProductsAction, type SellerProduct } from "@/app/actions/products";
 import { getMyServicesAction, type SellerService } from "@/app/actions/services";
 import { useSession } from "@/components/AuthProvider";
@@ -185,12 +186,31 @@ export default function JasaPromoPage() {
                 </p>
               </div>
             </div>
-            <button className="flex items-center gap-2 rounded-xl bg-terracotta px-4 py-2.5 text-sm font-semibold text-white hover:bg-terracotta-dark transition shrink-0">
+            <Link
+              href="/usaha/jasa-promo/tambah"
+              className="flex items-center gap-2 rounded-xl bg-terracotta px-4 py-2.5 text-sm font-semibold text-white hover:bg-terracotta-dark transition shrink-0"
+            >
               <Plus size={15} /> Tambah Layanan Baru
-            </button>
+            </Link>
           </div>
 
           {/* Service List */}
+          {myServices !== null && myServices.length === 0 && (
+            <div className="rounded-2xl bg-white p-10 text-center ring-1 ring-cream shadow-sm">
+              <p className="font-serif text-lg font-bold text-ink">
+                Belum ada layanan wisata
+              </p>
+              <p className="mt-1 text-sm text-ink/60">
+                Tambahkan paket pengalaman desa atau workshop agar muncul di katalog HerExperience.
+              </p>
+              <Link
+                href="/usaha/jasa-promo/tambah"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-terracotta px-4 py-2.5 text-sm font-semibold text-white hover:bg-terracotta-dark transition"
+              >
+                <Plus size={15} /> Tambah Layanan Baru
+              </Link>
+            </div>
+          )}
           {(myServices ?? []).map((svc) => (
             <div
               key={svc.slug}
