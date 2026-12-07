@@ -141,12 +141,14 @@ export default function KeuanganPage() {
             <h2 className="font-serif text-lg font-semibold">Pendapatan 6 Bulan Terakhir</h2>
             <div className="mt-4 flex h-44 items-end gap-3" role="img" aria-label="Grafik batang pendapatan antarbulan">
               {chart.keys.map((k, i) => (
-                <div key={k} className="flex flex-1 flex-col items-center justify-end gap-1">
+                <div key={k} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
                   <span className="text-[10px] text-ink/60">{chart.vals[i] ? rupiah(chart.vals[i]) : "–"}</span>
-                  <div
-                    className={`w-full rounded-t-md ${k === month ? "bg-terracotta" : "bg-sand"}`}
-                    style={{ height: `${Math.max((chart.vals[i] / chart.max) * 100, chart.vals[i] ? 4 : 1)}%` }}
-                  />
+                  <div className="flex w-full flex-1 items-end">
+                    <div
+                      className={`w-full rounded-t-md ${k === month ? "bg-terracotta" : "bg-sand"}`}
+                      style={{ height: `${Math.max((chart.vals[i] / chart.max) * 100, chart.vals[i] ? 4 : 1)}%` }}
+                    />
+                  </div>
                   <span className="text-[11px] text-ink/70">{monthLabel(k, "short")}</span>
                 </div>
               ))}
